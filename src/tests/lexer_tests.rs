@@ -88,6 +88,29 @@ fn float_test(){
 }
 
 #[test]
+fn float_zero_test(){
+    let input = "0.5";
+    let tokens = vec!(TokenKind::Float(0.5));
+    assert_eq!(tokens, lexer::tokenize_kind(input).unwrap());
+}
+
+#[test]
+fn float_whole_number_test(){
+    let input = "1.2.3";
+    let tokens = LexError::InvalidNumber {span: Span{start:0, end: 5}};
+    assert_eq!(tokens, lexer::tokenize_kind(input).unwrap_err());
+}
+
+#[test]
+fn float_double_dot_test(){
+    let input = "2.0";
+    let tokens = vec!(TokenKind::Float(2.0));
+    assert_eq!(tokens, lexer::tokenize_kind(input).unwrap());
+}
+
+
+
+#[test]
 fn float_starting_zero_test(){
     let input = "2.01*3.01";
     let tokens = vec!(TokenKind::Float(2.01), TokenKind::Star, TokenKind::Float(3.01));
@@ -131,7 +154,7 @@ fn overflow_integer_test(){
 #[test]
 fn overflow_float_stress_test(){
     let input = "1797693134862315708145274237317043567980705675258449965989174768031572607800285387605895586327668781715404589535143824642343213268894641827684675467035375169860499105765512820762454900903893289440758685084551339423045832369032229481658085593321233482747978262041447231687381771809192998812504040261841248583680.1";
-    let tokens =  LexError::InvalidNumber {span: Span{start:0, end: 313}};
+    let tokens =  LexError::InvalidNumber {span: Span{start:0, end: input.len()}};
     assert_eq!(tokens, lexer::tokenize_kind(input).unwrap_err());
 }
 
@@ -148,6 +171,14 @@ fn should_not_overflow_float_test2(){
     let tokens = vec!(TokenKind::Float(12345678901234567890.5));
     assert_eq!(tokens, lexer::tokenize_kind(input).unwrap());
 }
+
+#[test]
+fn james_bond_test(){
+    let input = "007";
+    let tokens = vec!(TokenKind::Integer(7));
+    assert_eq!(tokens, lexer::tokenize_kind(input).unwrap());
+}
+
 
 
 

@@ -1,7 +1,8 @@
 use std::iter::Peekable;
-use std::str::{CharIndices, Chars};
+use std::str::{CharIndices};
 use crate::error::LexError;
 use crate::token::{Span, Token, TokenKind};
+use crate::token::TokenKind::Eof;
 
 pub fn tokenize(input: &str) -> Result<Vec<Token>, LexError>{
     let mut tokens = Vec::new();
@@ -16,6 +17,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexError>{
         }
     }
 
+    add_eof(input, &mut tokens);
     Ok(tokens)
 }
 
@@ -27,61 +29,56 @@ pub fn tokenize_kind(input: &str) -> Result<Vec<TokenKind>, LexError>{
         token_kinds.push(t.kind);
     }
 
+    token_kinds.remove(token_kinds.len() - 1);
     Ok(token_kinds)
 }
-fn read_num(input: &str, chars: &mut Peekable<CharIndices>) -> Result<Token, LexError>{
-    let start = chars.peek().unwrap().0;
 
-    let mut full: Option<i64> = None;
-    let mut decimal: Option<i64> = None;
-    let mut decimal_count: Option<i64> = None;
-
-    read_num_part(&mut full, chars)?;
-
-    if let Some(&(dot_idx, '.')) = chars.peek() {
-        chars.next();
-        decimal_count = Some(read_num_part(&mut decimal, chars)?);
-    }
-
-    let end = chars.peek().map(|&(idx, _)| idx).unwrap_or(input.len());
-    let span = Span { start, end };
-
-    match (full, decimal){
-        (Some(f), Some(d)) =>{
-            let mut value: f64 = f as f64;
-            value += d as f64 / 10_f64.powi(decimal_count.unwrap() as i32);
-
-            Ok(Token {kind: TokenKind::Float(value), span})
-        },
-        (Some(f), None) =>{
-            match decimal_count {
-                Some(_) => Err(LexError::InvalidNumber {span}),
-                None => Ok(Token {kind: TokenKind::Integer(f), span})
-            }
-
-        },
-        _ => unreachable!("read_num should start with digits")
-    }
+fn add_eof(input: &str, tokens: &mut Vec<Token>){
+    tokens.push(Token{kind: Eof, span: Span{start: input.len(), end: input.len()}})
 }
 
-fn read_num_part(full: &mut Option<i64>, chars: &mut Peekable<CharIndices>) -> Result<i64, LexError>{
-    let mut count: i64 = 0;
+fn read_num(input: &str, chars: &mut Peekable<CharIndices>) -> Result<Token, LexError>{
+    let start = chars.peek().unwrap().0;
+    let mut end = start;
+    let mut dot_count = 0;
+
     while let Some(&(index, c)) = chars.peek() {
-        if !c.is_digit(10) {
+        if c == '.'{
+            dot_count += 1;
+        }
+        else if !c.is_digit(10){
             break;
         }
-        let x_numeric = c.to_digit(10).unwrap() as i64;
-        let next = full
-            .unwrap_or(0)
-            .checked_mul(10)
-            .and_then(|v| v.checked_add(x_numeric))
-            .ok_or(LexError::InvalidNumber {span: Span{start: index - count as usize, end: index} })?;
-        *full = Some(next);
-
+        end += c.len_utf8();
         chars.next();
-        count += 1;
     }
-    Ok(count)
+
+    let slice = &input[start..end];
+    let span = Span{start, end};
+    if slice.ends_with('.'){
+        return Err(LexError::InvalidNumber {span})
+    }
+    match dot_count{
+        0 => Ok(
+            Token {
+                span,
+                kind: slice
+                    .parse::<i64>()
+                    .map(TokenKind::Integer)
+                    .map_err(|_| LexError::InvalidNumber { span })?
+            }),
+        1 =>
+            Ok(Token {
+                span,
+                kind: slice
+                    .parse::<f64>()
+                    .ok()
+                    .filter(|f| f.is_finite())
+                    .map(TokenKind::Float)
+                    .ok_or(LexError::InvalidNumber { span })?
+            }),
+        _ => Err(LexError::InvalidNumber {span})
+    }
 }
 
 fn read_operator(chars: &mut Peekable<CharIndices>) -> Token{
