@@ -178,12 +178,3 @@ fn james_bond_test(){
     let tokens = vec!(TokenKind::Integer(7));
     assert_eq!(tokens, lexer::tokenize_kind(input).unwrap());
 }
-
-
-
-
-
-
-
-
-
