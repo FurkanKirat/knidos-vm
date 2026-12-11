@@ -42,7 +42,7 @@ fn read_num(input: &str, chars: &mut Peekable<CharIndices>) -> Result<Token, Lex
     let mut end = start;
     let mut dot_count = 0;
 
-    while let Some(&(index, c)) = chars.peek() {
+    while let Some(&(_, c)) = chars.peek() {
         if c == '.'{
             dot_count += 1;
         }
