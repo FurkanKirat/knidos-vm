@@ -1,6 +1,6 @@
 # Knidos VM
 
-A small bytecode virtual machine written in Rust: a hand-written lexer, a Pratt parser, a compiler to stack bytecode and a stack-based VM, behind an interactive REPL.
+A small bytecode virtual machine built from scratch in Rust: a lexer, a Pratt parser, a compiler to stack bytecode, and a stack-based VM behind an interactive REPL.
 
 Right now Knidos evaluates arithmetic expressions. The plan is to grow it into a small language over time (see [FUTURE.md](docs/FUTURE.md)).
 
