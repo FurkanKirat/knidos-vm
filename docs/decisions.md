@@ -1,2 +1,0 @@
-﻿-Chosed Rust's built-in parse methods for accuracy and easiness (before it some tests was failed)
--Eof added as token for not using pattern matching everywhere in AST and computing last operations more predictable (ex: 2+ )
