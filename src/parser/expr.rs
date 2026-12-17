@@ -144,14 +144,26 @@ impl BinaryOperator{
     pub const fn left_power(self) -> u8{
         match self{
             BinaryOperator::Add | BinaryOperator::Sub => 1,
-            BinaryOperator::Mul | BinaryOperator::Div => 3
+            BinaryOperator::Mul | BinaryOperator::Div => 3,
+            BinaryOperator::Equals => todo!(),
+            BinaryOperator::Greater => todo!(),
+            BinaryOperator::Less => todo!(),
+            BinaryOperator::GreaterEq => todo!(),
+            BinaryOperator::LessEq => todo!(),
+            BinaryOperator::NotEq => todo!(),
         }
     }
 
     pub const fn right_power(self) -> u8{
         match self{
             BinaryOperator::Add | BinaryOperator::Sub => 2,
-            BinaryOperator::Mul | BinaryOperator::Div => 4
+            BinaryOperator::Mul | BinaryOperator::Div => 4,
+            BinaryOperator::Equals => todo!(),
+            BinaryOperator::Greater => todo!(),
+            BinaryOperator::Less => todo!(),
+            BinaryOperator::GreaterEq => todo!(),
+            BinaryOperator::LessEq => todo!(),
+            BinaryOperator::NotEq => todo!(),
         }
     }
 }

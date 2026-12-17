@@ -42,6 +42,12 @@ fn binary_op_to_op_code(op: BinaryOperator) -> OpCode{
         BinaryOperator::Sub => OpCode::Sub,
         BinaryOperator::Mul => OpCode::Mul,
         BinaryOperator::Div => OpCode::Div,
+        BinaryOperator::Equals => todo!(),
+        BinaryOperator::Greater => todo!(),
+        BinaryOperator::Less => todo!(),
+        BinaryOperator::GreaterEq => todo!(),
+        BinaryOperator::LessEq => todo!(),
+        BinaryOperator::NotEq => todo!(),
     }
 }
 

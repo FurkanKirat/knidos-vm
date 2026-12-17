@@ -43,6 +43,7 @@ impl Vm{
                     let val = operate_unary(last, span)?;
                     self.stack.push(val);
                 },
+                OpCode::Not => todo!(),
             }
 
             self.index += 1;
@@ -71,6 +72,7 @@ fn operate_unary(val1: Value, span: Span) -> Result<Value, RuntimeError>{
             check_overflow(val, span)
         },
         Value::Float(f) => Ok(Value::Float(-f)),
+        Value::Bool(_) => todo!(),
     }
 }
 
@@ -144,6 +146,12 @@ fn type_mismatch(span: Span) -> Result<Value, RuntimeError>{
 
 fn operate_two_bools(v1: bool, v2: bool, op: OpCode, span: Span) -> Result<Value, RuntimeError>{
     match op {
-        
+        OpCode::Const(_) => todo!(),
+        OpCode::Add => todo!(),
+        OpCode::Sub => todo!(),
+        OpCode::Mul => todo!(),
+        OpCode::Div => todo!(),
+        OpCode::Neg => todo!(),
+        OpCode::Not => todo!(),
     }
 }
