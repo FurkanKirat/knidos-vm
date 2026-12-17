@@ -29,6 +29,7 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexError>{
     Ok(tokens)
 }
 
+#[cfg(test)]
 pub fn tokenize_kind(input: &str) -> Result<Vec<TokenKind>, LexError>{
     let tokens = tokenize(input);
     let mut token_kinds = Vec::new();

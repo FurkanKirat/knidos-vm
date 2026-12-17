@@ -8,20 +8,6 @@ pub struct Expr{
     span: Span
 }
 
-impl Expr{
-    pub fn new(kind: ExprKind, span: Span) -> Self {
-        Self { kind, span }
-    }
-
-    pub fn kind(&self) -> &ExprKind{
-        &self.kind
-    }
-
-    pub fn span(&self) -> Span{
-        self.span
-    }
-}
-
 impl fmt::Display for Expr{
     fn fmt(&self, f: &mut Formatter<'_>) -> Result<(), Error>{
         match self.kind{
@@ -60,6 +46,15 @@ pub enum ExprKind {
 }
 
 impl Expr {
+
+    pub fn kind(&self) -> &ExprKind{
+        &self.kind
+    }
+
+    pub fn span(&self) -> Span{
+        self.span
+    }
+
     pub fn from_unary(op: UnaryOp, operand: Expr, span: Span) -> Self {
         Expr{
             kind: ExprKind::Unary {
@@ -109,11 +104,6 @@ pub enum UnaryOp{
     Minus,
     Not
 }
-impl UnaryOp {
-    pub const fn prefix_power(self) ->u8{
-        5
-    }
-}
 
 impl fmt::Display for UnaryOp {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -137,35 +127,11 @@ pub enum BinaryOperator {
     Less,
     GreaterEq,
     LessEq,
-    NotEq
-}
-
-impl BinaryOperator{
-    pub const fn left_power(self) -> u8{
-        match self{
-            BinaryOperator::Add | BinaryOperator::Sub => 1,
-            BinaryOperator::Mul | BinaryOperator::Div => 3,
-            BinaryOperator::Equals => todo!(),
-            BinaryOperator::Greater => todo!(),
-            BinaryOperator::Less => todo!(),
-            BinaryOperator::GreaterEq => todo!(),
-            BinaryOperator::LessEq => todo!(),
-            BinaryOperator::NotEq => todo!(),
-        }
-    }
-
-    pub const fn right_power(self) -> u8{
-        match self{
-            BinaryOperator::Add | BinaryOperator::Sub => 2,
-            BinaryOperator::Mul | BinaryOperator::Div => 4,
-            BinaryOperator::Equals => todo!(),
-            BinaryOperator::Greater => todo!(),
-            BinaryOperator::Less => todo!(),
-            BinaryOperator::GreaterEq => todo!(),
-            BinaryOperator::LessEq => todo!(),
-            BinaryOperator::NotEq => todo!(),
-        }
-    }
+    NotEq,
+    
+    Or,
+    And,
+    Xor
 }
 
 impl fmt::Display for BinaryOperator {
@@ -181,6 +147,9 @@ impl fmt::Display for BinaryOperator {
             BinaryOperator::GreaterEq => write!(f, "GreaterEq"),
             BinaryOperator::LessEq => write!(f, "LessEq"),
             BinaryOperator::NotEq => write!(f, "NotEq"),
+            BinaryOperator::Or => write!(f, "Or"),
+            BinaryOperator::And => write!(f, "And"),
+            BinaryOperator::Xor => write!(f, "Xor"),
         }
     }
 }

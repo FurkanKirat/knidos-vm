@@ -19,7 +19,8 @@ pub enum ParseError{
 pub enum RuntimeError{
     DivideByZero {span: Span},
     Overflow {span: Span},
-    TypeMismatch {span: Span}
+    TypeMismatch {span: Span},
+    UndefinedOperator {span: Span}
 }
 
 #[derive(Debug, PartialEq)]
@@ -63,6 +64,7 @@ impl Error {
                 RuntimeError::DivideByZero { span } => *span,
                 RuntimeError::Overflow { span } => *span,
                 RuntimeError::TypeMismatch { span } => *span,
+                RuntimeError::UndefinedOperator { span } => *span,
             },
         }
     }
@@ -86,6 +88,7 @@ impl Display for Error {
                 RuntimeError::DivideByZero { .. } => write!(f,"Divide by Zero"),
                 RuntimeError::Overflow { .. } => write!(f,"Arithmetic Overflow"),
                 RuntimeError::TypeMismatch { .. } => write!(f,"Type Mismatch"),
+                RuntimeError::UndefinedOperator { .. } => write!(f,"Undefined Operator"),
             },
         }
     }

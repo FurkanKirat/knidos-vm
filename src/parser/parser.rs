@@ -1,6 +1,7 @@
 use crate::error::ParseError;
 use crate::parser::expr::{BinaryOperator, Expr, UnaryOp};
 use crate::lexer::token::{Token, TokenKind};
+use crate::parser::power_table;
 
 struct Parser{
     tokens: Vec<Token>,
@@ -36,7 +37,7 @@ impl Parser{
             TokenKind::Bool(b) => {Ok(Expr::from_bool_literal(b, prefix_token.span))}
             TokenKind::Plus | TokenKind::Minus | TokenKind::Not => {
                 let op = token_to_unary(prefix_token);
-                let operand = self.parse_expr(op.unwrap().prefix_power())?;
+                let operand = self.parse_expr(power_table::unary_prefix_power(op.unwrap()))?;
                 let operand_span = operand.span();
                 Ok(Expr::from_unary(
                     op.unwrap(),
@@ -53,7 +54,7 @@ impl Parser{
 
             TokenKind::Star | TokenKind::Slash | TokenKind::RParen | TokenKind::Eof | TokenKind::Equals |
             TokenKind::Greater | TokenKind::Less | TokenKind::GreaterEq | TokenKind::LessEq | TokenKind::NotEq |
-            TokenKind::Assignment => {
+            TokenKind::Assignment | TokenKind::Or | TokenKind::And | TokenKind::Xor=> {
                 Err(ParseError::ExpectedExpression {  
                     found: prefix_token.kind, span: prefix_token.span
                 })
@@ -71,12 +72,12 @@ impl Parser{
                 return Ok(lhs);
             };
             
-            if next_op.left_power() < min_bp{
+            if power_table::binary_left_power(next_op) < min_bp{
                 return Ok(lhs);
             }
 
             self.advance();
-            let rhs = self.parse_expr(next_op.right_power())?;
+            let rhs = self.parse_expr(power_table::binary_right_power(next_op))?;
             let span = lhs.span().merge(rhs.span());
             lhs = Expr::from_binary(lhs, next_op, rhs, span);
         }
@@ -112,6 +113,9 @@ fn token_to_binary(token: Token) -> Option<BinaryOperator>{
         TokenKind::Minus => {Some(BinaryOperator::Sub)}
         TokenKind::Star => {Some(BinaryOperator::Mul)}
         TokenKind::Slash => {Some(BinaryOperator::Div)}
+        TokenKind::Or => {Some(BinaryOperator::Or)}
+        TokenKind::And => {Some(BinaryOperator::And)}
+        TokenKind::Xor => {Some(BinaryOperator::Xor)}
         _ => {None}
     }
 }

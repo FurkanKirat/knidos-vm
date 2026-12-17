@@ -48,6 +48,9 @@ fn binary_op_to_op_code(op: BinaryOperator) -> OpCode{
         BinaryOperator::GreaterEq => todo!(),
         BinaryOperator::LessEq => todo!(),
         BinaryOperator::NotEq => todo!(),
+        BinaryOperator::Or => OpCode::Or,
+        BinaryOperator::And => OpCode::And,
+        BinaryOperator::Xor => OpCode::Xor,
     }
 }
 

@@ -6,6 +6,9 @@ const TABLE: &[(&str, TokenKind)] = &[
     (">=", TokenKind::GreaterEq),
     ("<=", TokenKind::LessEq),
     ("!=", TokenKind::NotEq),
+
+    ("&&", TokenKind::And),
+    ("||", TokenKind::Or),
     
     //singles
     ("=", TokenKind::Assignment),
@@ -20,6 +23,8 @@ const TABLE: &[(&str, TokenKind)] = &[
 
     ("(", TokenKind::LParen),
     (")", TokenKind::RParen),
+
+    ("^", TokenKind::Xor),
 ];
 
 pub fn find(input: &str, index: usize) -> Option<(TokenKind, usize)>{

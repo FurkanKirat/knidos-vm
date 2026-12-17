@@ -35,10 +35,6 @@ impl Chunk{
     pub fn get_span(&self, index: usize)->Span{
         self.spans[index]
     }
-
-    pub fn get_op_len(&self)->usize{
-        self.ops.len()
-    }
 }
 
 impl fmt::Display for Chunk{
@@ -53,6 +49,9 @@ impl fmt::Display for Chunk{
                 OpCode::Div => write!(f, "DIV"),
                 OpCode::Neg => write!(f, "NEG"),
                 OpCode::Not => write!(f, "NOT"),
+                OpCode::Or => write!(f, "OR"),
+                OpCode::And => write!(f, "AND"),
+                OpCode::Xor => write!(f, "XOR"),
             }?;
             if idx < len - 1{
                 write!(f, "; ")?;
@@ -74,7 +73,11 @@ pub enum OpCode{
     Mul,
     Div,
     Neg,
-    Not
+    
+    Not,
+    Or,
+    And,
+    Xor
 }
 
 #[derive(PartialEq, Debug, Clone, Copy)]

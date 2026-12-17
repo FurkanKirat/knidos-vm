@@ -8,6 +8,7 @@ pub enum TokenKind {
     Identifier(String), Keyword(Keyword),
     Plus, Minus, Star, Slash, Assignment, 
     Equals, Greater, Less, GreaterEq, LessEq, Not, NotEq,
+    Or, And, Xor,
     LParen, RParen,
     Eof
 }
@@ -48,6 +49,9 @@ impl fmt::Display for TokenKind {
             TokenKind::LessEq => write!(f, "<="),
             TokenKind::Not => write!(f, "!"),
             TokenKind::NotEq => write!(f, "!="),
+            TokenKind::Or => write!(f, "||"),
+            TokenKind::And => write!(f, "&&"),
+            TokenKind::Xor => write!(f, "^"),
         }
     }
 }
