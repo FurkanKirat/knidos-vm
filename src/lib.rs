@@ -7,6 +7,8 @@ pub mod chunk;
 pub mod vm;
 pub mod repl;
 mod expr;
+mod op_table;
+mod keyword_table;
 
 #[cfg(test)]
 mod tests;

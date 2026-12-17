@@ -1,8 +1,8 @@
 use std::iter::Peekable;
 use std::str::{CharIndices};
 use crate::error::LexError;
+use crate::{keyword_table, op_table};
 use crate::token::{Span, Token, TokenKind};
-use crate::token::TokenKind::Eof;
 
 pub fn tokenize(input: &str) -> Result<Vec<Token>, LexError>{
     let mut tokens = Vec::new();
@@ -12,8 +12,15 @@ pub fn tokenize(input: &str) -> Result<Vec<Token>, LexError>{
         match c{
             ' ' |  '\t' | '\n' | '\r'=> {chars.next();},
             '0'..='9' => tokens.push(read_num(input, &mut chars)?),
-            '+' | '-' | '*' | '/' | '(' | ')' => tokens.push(read_operator(&mut chars)),
-            _ => return Err(LexError::UnexpectedChar {ch: c, index})
+            'a'..='z' | 'A'..='Z' => tokens.push(read_str(index, &mut chars)),
+            _ => {
+                if let Some((kind, len)) = op_table::find(input, index){
+                    tokens.push(read_operator(kind, index, len, &mut chars))
+                }
+                else{
+                    return Err(LexError::UnexpectedChar {ch: c, index})
+                }
+            }
         }
     }
 
@@ -34,7 +41,7 @@ pub fn tokenize_kind(input: &str) -> Result<Vec<TokenKind>, LexError>{
 }
 
 fn add_eof(input: &str, tokens: &mut Vec<Token>){
-    tokens.push(Token{kind: Eof, span: Span{start: input.len(), end: input.len()}})
+    tokens.push(Token{kind: TokenKind::Eof, span: Span{start: input.len(), end: input.len()}})
 }
 
 fn read_num(input: &str, chars: &mut Peekable<CharIndices>) -> Result<Token, LexError>{
@@ -81,22 +88,44 @@ fn read_num(input: &str, chars: &mut Peekable<CharIndices>) -> Result<Token, Lex
     }
 }
 
-fn read_operator(chars: &mut Peekable<CharIndices>) -> Token{
-    let (index, c) = chars.next().expect("There should be an element after peek");
-    let token = match c{
-        '+' => TokenKind::Plus,
-        '-' => TokenKind::Minus,
-        '*' => TokenKind::Star,
-        '/' => TokenKind::Slash,
-
-        '(' => TokenKind::LParen,
-        ')' => TokenKind::RParen,
-
-        _ => unreachable!()
-    };
+fn read_operator(kind: TokenKind, index: usize, len: usize, chars: &mut Peekable<CharIndices>) -> Token{
+    
+    for _ in 0..len{
+        chars.next();
+    }
 
     Token {
-        kind: token,
-        span: Span{start: index, end: index + 1}
+        kind,
+        span: Span{start: index, end: index + len}
+    }
+}
+
+fn read_str(index: usize, chars: &mut Peekable<CharIndices>) -> Token{
+    let start = index;
+    let mut str = String::new();
+    let mut end = start;
+    
+    while let Some(&(idx, c)) = chars.peek(){
+        if c.is_ascii_alphanumeric(){
+            str.push(c);
+            end = idx + c.len_utf8();
+            chars.next();
+        }
+        else {
+            break;
+        }
+    }
+
+    let kind = if let Some(kw) = keyword_table::get_keyword(&str){
+        kw
+    }
+    else{
+        TokenKind::Identifier(str)
+    };
+
+
+    Token {
+        kind: kind,
+        span: Span{start, end}
     }
 }
