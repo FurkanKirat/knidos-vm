@@ -1,4 +1,4 @@
-use crate::token::TokenKind;
+use crate::lexer::token::TokenKind;
 
 // IMPORTANT NOTE: Add the operators ordered by length 
 const TABLE: &[(&str, TokenKind)] = &[

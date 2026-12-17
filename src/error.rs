@@ -1,6 +1,6 @@
 ﻿use std::fmt::Display;
 
-use crate::token::{Span, TokenKind};
+use crate::{lexer::token::TokenKind, span::Span};
 
 #[derive(Debug, PartialEq)]
 pub enum LexError{

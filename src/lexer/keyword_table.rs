@@ -1,4 +1,4 @@
-use crate::token::{Keyword, TokenKind};
+use crate::lexer::token::{Keyword, TokenKind};
 
 static TABLE: &[(&str, TokenKind)] = &[
     ("let", TokenKind::Keyword(Keyword::Let)),

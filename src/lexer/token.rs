@@ -1,5 +1,6 @@
-﻿use std::cmp::{max, min};
-use std::fmt::{self, Formatter};
+﻿use std::fmt::{self, Formatter};
+
+use crate::span::Span;
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum TokenKind {
@@ -51,20 +52,7 @@ impl fmt::Display for TokenKind {
     }
 }
 
-#[derive(Copy, Clone, Debug, PartialEq)]
-pub struct Span{
-    pub start: usize,
-    pub end: usize
-}
 
-impl Span{
-    pub fn merge(&self, other: Span) ->Self{
-        Span{
-            start: min(self.start, other.start),
-            end: max(self.end, other.end)
-        }
-    }
-}
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Token{

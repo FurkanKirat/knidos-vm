@@ -1,6 +1,7 @@
 ﻿use std::{fmt::{self, Error, Formatter}};
 
-use crate::token::Span;
+use crate::span::Span;
+
 #[derive(PartialEq, Debug)]
 pub struct Expr{
     kind: ExprKind,

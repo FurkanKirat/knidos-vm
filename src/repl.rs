@@ -1,4 +1,5 @@
-use crate::{chunk::Value, compiler, error::Error, lexer, parser, vm};
+use crate::{compiler::{chunk::Value, compiler}, error::Error, lexer::lexer, parser::parser, vm::vm};
+
 
 pub fn run(input: &str) -> Result<Value, Error>{
     let lexed = lexer::tokenize(input)?;

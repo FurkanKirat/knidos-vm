@@ -1,6 +1,6 @@
 use std::fmt::{self, Formatter};
 
-use crate::token::Span;
+use crate::span::Span;
 
 pub struct Chunk{
     ops: Vec<OpCode>,
