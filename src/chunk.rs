@@ -52,6 +52,7 @@ impl fmt::Display for Chunk{
                 OpCode::Mul => write!(f, "MUL"),
                 OpCode::Div => write!(f, "DIV"),
                 OpCode::Neg => write!(f, "NEG"),
+                OpCode::Not => write!(f, "NOT"),
             }?;
             if idx < len - 1{
                 write!(f, "; ")?;
@@ -72,13 +73,15 @@ pub enum OpCode{
     Sub,
     Mul,
     Div,
-    Neg
+    Neg,
+    Not
 }
 
 #[derive(PartialEq, Debug, Clone, Copy)]
 pub enum Value{
     Int(i64),
-    Float(f64)
+    Float(f64),
+    Bool(bool)
 }
 
 
@@ -87,6 +90,7 @@ impl fmt::Display for Value{
         match self{
             Self::Float(float) => {write!(f, "{:?}", float)},
             Self::Int(int) => {write!(f, "{}", int)}
+            Self::Bool(b) => write!(f, "{}", b),
         }
     }
 }

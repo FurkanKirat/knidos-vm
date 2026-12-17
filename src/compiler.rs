@@ -16,12 +16,14 @@ fn compile_recursive(expr: &Expr, chunk: &mut Chunk){
         ExprKind::IntLiteral(i) => {
             chunk.emit_constant(Value::Int(*i), span);
         },
+        ExprKind::BoolLiteral(b) => chunk.emit_constant(Value::Bool(*b), span),
         ExprKind::Unary { op, operand } => {
             compile_recursive(operand, chunk);
 
             match *op {
                 UnaryOp::Plus => {},
                 UnaryOp::Minus => chunk.add_op(OpCode::Neg, span),
+                UnaryOp::Not => chunk.add_op(OpCode::Not, span),
             }
         },
         ExprKind::Binary { op, l, r } => {
@@ -30,6 +32,7 @@ fn compile_recursive(expr: &Expr, chunk: &mut Chunk){
 
             chunk.add_op(binary_op_to_op_code(*op), span);
         },
+        
     }
 }
 

@@ -26,6 +26,7 @@ impl fmt::Display for Expr{
         match self.kind{
             ExprKind::FloatLiteral(float) => write!(f, "{:?}", float),
             ExprKind::IntLiteral(int) => write!(f, "{}", int),
+            ExprKind::BoolLiteral(b) => write!(f, "{}", b),
             ExprKind::Unary { op, ref operand } => {
                 write!(f, "{}(", op)?;
                 operand.fmt(f)?;
@@ -44,7 +45,7 @@ impl fmt::Display for Expr{
 
 #[derive(PartialEq, Debug)]
 pub enum ExprKind {
-    FloatLiteral(f64), IntLiteral(i64),
+    FloatLiteral(f64), IntLiteral(i64), BoolLiteral(bool),
     Unary{
         op: UnaryOp,
         operand: Box<Expr>,
@@ -92,12 +93,20 @@ impl Expr {
             span
         }
     }
+
+    pub fn from_bool_literal(b: bool, span: Span)-> Self{
+        Expr{
+            kind: ExprKind::BoolLiteral(b),
+            span
+        }
+    }
 }
 
 #[derive(Copy, Clone, Eq, PartialEq, Debug)]
 pub enum UnaryOp{
     Plus,
-    Minus
+    Minus,
+    Not
 }
 impl UnaryOp {
     pub const fn prefix_power(self) ->u8{
@@ -109,7 +118,8 @@ impl fmt::Display for UnaryOp {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             UnaryOp::Plus => write!(f, "Pos"),
-            UnaryOp::Minus => write!(f, "Neg")
+            UnaryOp::Minus => write!(f, "Neg"),
+            UnaryOp::Not => write!(f, "Not"),
         }
     }
 }
@@ -119,7 +129,14 @@ pub enum BinaryOperator {
     Add,
     Sub,
     Mul,
-    Div
+    Div,
+
+    Equals,
+    Greater,
+    Less,
+    GreaterEq,
+    LessEq,
+    NotEq
 }
 
 impl BinaryOperator{
@@ -145,6 +162,12 @@ impl fmt::Display for BinaryOperator {
             BinaryOperator::Sub => write!(f, "Sub"),
             BinaryOperator::Div => write!(f, "Div"),
             BinaryOperator::Mul => write!(f, "Mul"),
+            BinaryOperator::Equals => write!(f, "Equals"),
+            BinaryOperator::Greater => write!(f, "Greater"),
+            BinaryOperator::Less => write!(f, "Less"),
+            BinaryOperator::GreaterEq => write!(f, "GreaterEq"),
+            BinaryOperator::LessEq => write!(f, "LessEq"),
+            BinaryOperator::NotEq => write!(f, "NotEq"),
         }
     }
 }

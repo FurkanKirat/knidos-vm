@@ -28,18 +28,20 @@ impl Parser{
 
     fn parse_expr(&mut self, min_bp: u8) -> Result<Expr, ParseError>{
         let prefix_token = self.advance();
+        let span = prefix_token.span;
 
         let prefix_expr: Result<Expr, ParseError> = match prefix_token.kind {
             TokenKind::Integer(i) => {Ok(Expr::from_int_literal(i, prefix_token.span))}
             TokenKind::Float(f) => {Ok(Expr::from_float_literal(f, prefix_token.span))}
-            TokenKind::Plus | TokenKind::Minus => {
+            TokenKind::Bool(b) => {Ok(Expr::from_bool_literal(b, prefix_token.span))}
+            TokenKind::Plus | TokenKind::Minus | TokenKind::Not => {
                 let op = token_to_unary(prefix_token);
                 let operand = self.parse_expr(op.unwrap().prefix_power())?;
                 let operand_span = operand.span();
                 Ok(Expr::from_unary(
                     op.unwrap(),
                     operand, 
-                    prefix_token.span.merge(operand_span)
+                    span.merge(operand_span)
                 ))
                 
             }
@@ -49,11 +51,15 @@ impl Parser{
                  Ok(left)
             }
 
-            TokenKind::Star | TokenKind::Slash | TokenKind::RParen | TokenKind::Eof=> {
+            TokenKind::Star | TokenKind::Slash | TokenKind::RParen | TokenKind::Eof | TokenKind::Equals |
+            TokenKind::Greater | TokenKind::Less | TokenKind::GreaterEq | TokenKind::LessEq | TokenKind::NotEq |
+            TokenKind::Assignment => {
                 Err(ParseError::ExpectedExpression {  
                     found: prefix_token.kind, span: prefix_token.span
                 })
             }
+            TokenKind::Identifier(_) => todo!(),
+            TokenKind::Keyword(_) => todo!(),
         };
         
         let mut lhs = prefix_expr?;
@@ -77,7 +83,7 @@ impl Parser{
     }
 
     fn peek(&self) -> Token{
-        *self.tokens.get(self.current).unwrap()
+        self.tokens.get(self.current).unwrap().clone()
     }
 
     fn advance(&mut self) -> Token {
@@ -114,6 +120,7 @@ fn token_to_unary(token: Token) -> Option<UnaryOp>{
     match token.kind {
         TokenKind::Plus => {Some(UnaryOp::Plus)}
         TokenKind::Minus => {Some(UnaryOp::Minus)}
+        TokenKind::Not => {Some(UnaryOp::Not)}
         _ => {None}
     }
 }
