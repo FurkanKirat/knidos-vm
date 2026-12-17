@@ -1,4 +1,4 @@
-use crate::{error::ParseError, lexer, parser, token::{Span, TokenKind::{self}}};
+use crate::{error::ParseError, lexer::{lexer, token::TokenKind}, parser::parser, span::Span};
 
 #[test]
 fn blank_test(){

@@ -1,4 +1,5 @@
-use crate::{compiler, lexer, parser};
+use crate::{compiler::compiler, lexer::lexer, parser::parser};
+
 
 #[test]
 fn constant_test(){

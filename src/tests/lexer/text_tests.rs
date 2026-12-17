@@ -1,4 +1,4 @@
-use crate::{lexer, token::{Keyword, TokenKind}};
+use crate::lexer::{lexer, token::{Keyword, TokenKind}};
 
 #[test]
 fn single_char_test(){

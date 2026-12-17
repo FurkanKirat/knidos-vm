@@ -1,4 +1,5 @@
-use crate::{chunk::Value, compiler, error::RuntimeError, lexer, parser, token::Span, vm};
+use crate::{compiler::{chunk::Value, compiler}, error::RuntimeError, lexer::lexer, parser::parser, span::Span, vm::vm};
+
 
 #[test]
 fn constant_test(){

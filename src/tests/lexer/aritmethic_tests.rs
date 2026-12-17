@@ -1,6 +1,4 @@
-﻿use crate::lexer;
-use crate::token::{Span, TokenKind};
-use crate::error::LexError;
+﻿use crate::{error::LexError, lexer::{lexer, token::TokenKind}, span::Span};
 
 #[test]
 fn blank_test(){
