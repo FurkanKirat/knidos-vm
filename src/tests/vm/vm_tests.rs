@@ -328,6 +328,124 @@ fn neg_int_min_to_max_test2(){
     assert!(matches!(output, RuntimeError::Overflow{..}));
 }
 
+#[test]
+fn true_equals_true_test(){
+    let input = "true == true";
+    let display= Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn false_equals_false_test(){
+    let input = "false == false";
+    let display= Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn not_false_equals_true_test(){
+    let input = "!true == false";
+    let display= Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn false_not_equals_true_test(){
+    let input = "true != false";
+    let display= Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn float_equals_int_test(){
+    let input = "1.0 == 1";
+    let display= Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn less_test(){
+    let input = "1 < 2";
+    let display= Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn greater_test(){
+    let input = "1 > 2";
+    let display= Value::Bool(false);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn greater_eq_test(){
+    let input = "1 >= 2";
+    let display= Value::Bool(false);
+    assert_eq!(display, process(&input).unwrap());
+}
+#[test]
+fn greater_eq_test2(){
+    let input = "2 >= 2";
+    let display= Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn bool_comparison_test(){
+    let input = "true > false";
+    let output = process(&input).unwrap_err();
+    assert!(matches!(output, RuntimeError::UndefinedOperator{..}));
+}
+
+#[test]
+fn bool_int_equality_test(){
+    let input = "true == 1";
+    let output = process(&input).unwrap_err();
+    assert!(matches!(output, RuntimeError::UndefinedOperator{..}));
+}
+
+#[test]
+fn not_int_test(){
+    let input = "!1";
+    let output = process(&input).unwrap_err();
+    assert!(matches!(output, RuntimeError::UndefinedOperator{..}));
+}
+
+#[test]
+fn neg_bool_test(){
+    let input = "-true";
+    let output = process(&input).unwrap_err();
+    assert!(matches!(output, RuntimeError::UndefinedOperator{..}));
+}
+
+#[test]
+fn int_float_comparison_test(){
+    let input = "1 < 2.5";
+    let display = Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn arithmetic_comparison_test(){
+    let input = "1 + 2 < 4";
+    let display = Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn eq_comp_order_test(){
+    let input = "1 < 2 == true";
+    let display = Value::Bool(true);
+    assert_eq!(display, process(&input).unwrap());
+}
+
+#[test]
+fn not_comp_order_test(){
+    let input = "!1 < 2";
+    let output = process(&input).unwrap_err();
+    assert!(matches!(output, RuntimeError::UndefinedOperator { .. }));
+}
+
 fn process(input: &str) -> Result<Value, RuntimeError>{
     let lexed = lexer::tokenize(input).unwrap();
     let parsed = parser::parse(lexed).unwrap();
