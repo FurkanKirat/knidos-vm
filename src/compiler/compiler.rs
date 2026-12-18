@@ -1,5 +1,5 @@
 use crate::parser::expr::{BinaryOperator, Expr, ExprKind, UnaryOp};
-use crate::compiler::chunk::{Chunk, OpCode, Value};
+use crate::compiler::chunk::{ArithmeticOp, Chunk, ComparisonOp, EqualityOp, LogicalOp, OpCode, Value};
 
 pub fn compile(expr: &Expr) -> Chunk{
     let mut chunk = Chunk::new();
@@ -38,19 +38,22 @@ fn compile_recursive(expr: &Expr, chunk: &mut Chunk){
 
 fn binary_op_to_op_code(op: BinaryOperator) -> OpCode{
     match op{
-        BinaryOperator::Add => OpCode::Add,
-        BinaryOperator::Sub => OpCode::Sub,
-        BinaryOperator::Mul => OpCode::Mul,
-        BinaryOperator::Div => OpCode::Div,
-        BinaryOperator::Equals => todo!(),
-        BinaryOperator::Greater => todo!(),
-        BinaryOperator::Less => todo!(),
-        BinaryOperator::GreaterEq => todo!(),
-        BinaryOperator::LessEq => todo!(),
-        BinaryOperator::NotEq => todo!(),
-        BinaryOperator::Or => OpCode::Or,
-        BinaryOperator::And => OpCode::And,
-        BinaryOperator::Xor => OpCode::Xor,
+        BinaryOperator::Add => OpCode::ArithmeticOp(ArithmeticOp::Add),
+        BinaryOperator::Sub => OpCode::ArithmeticOp(ArithmeticOp::Sub),
+        BinaryOperator::Mul => OpCode::ArithmeticOp(ArithmeticOp::Mul),
+        BinaryOperator::Div => OpCode::ArithmeticOp(ArithmeticOp::Div),
+
+        BinaryOperator::Equals => OpCode::EqualityOp(EqualityOp::Equals),
+        BinaryOperator::NotEq => OpCode::EqualityOp(EqualityOp::NotEq),
+
+        BinaryOperator::Greater => OpCode::ComparisonOp(ComparisonOp::Greater),
+        BinaryOperator::Less => OpCode::ComparisonOp(ComparisonOp::Less),
+        BinaryOperator::GreaterEq => OpCode::ComparisonOp(ComparisonOp::GreaterEq),
+        BinaryOperator::LessEq => OpCode::ComparisonOp(ComparisonOp::LessEq),
+
+        BinaryOperator::Or => OpCode::LogicalOp(LogicalOp::Or),
+        BinaryOperator::And => OpCode::LogicalOp(LogicalOp::And),
+        BinaryOperator::Xor => OpCode::LogicalOp(LogicalOp::Xor),
     }
 }
 

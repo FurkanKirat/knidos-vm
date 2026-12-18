@@ -28,7 +28,7 @@ impl Vm{
                     self.stack.push(val)
                     
                 },
-                OpCode::Add | OpCode::Sub | OpCode::Mul | OpCode::Div | OpCode::Or | OpCode::Xor | OpCode::And=> {
+                OpCode::ArithmeticOp(_) | OpCode::ComparisonOp(_) | OpCode::EqualityOp(_) | OpCode::LogicalOp(_) => {
                     let (second, last) = self.get_last_2();
                     let val = method_table::operate_binary(
                         second, 
@@ -40,9 +40,9 @@ impl Vm{
                 },
                 OpCode::Neg | OpCode::Not => {
                     let last = self.get_last();
-                    let val = method_table::operate_unary(last, span)?;
+                    let val = method_table::operate_unary(last, op, span)?;
                     self.stack.push(val);
-                },
+                }
             }
 
             self.index += 1;

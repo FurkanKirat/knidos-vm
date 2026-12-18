@@ -43,15 +43,37 @@ impl fmt::Display for Chunk{
         for (idx, op,) in self.ops.iter().enumerate(){
             match op{
                 OpCode::Const(index) => write!(f, "CONST({})", self.vals[*index]),
-                OpCode::Add => write!(f, "ADD"),
-                OpCode::Sub => write!(f, "SUB"),
-                OpCode::Mul => write!(f, "MUL"),
-                OpCode::Div => write!(f, "DIV"),
-                OpCode::Neg => write!(f, "NEG"),
+                OpCode::ArithmeticOp(a) =>{
+                    match a {
+                        ArithmeticOp::Add => write!(f, "ADD"),
+                        ArithmeticOp::Sub => write!(f, "SUB"),
+                        ArithmeticOp::Mul => write!(f, "MUL"),
+                        ArithmeticOp::Div => write!(f, "DIV"),
+                    }
+                },
+                OpCode::LogicalOp(l) =>{
+                    match l{
+                        LogicalOp::Or => write!(f, "OR"),
+                        LogicalOp::And => write!(f, "AND"),
+                        LogicalOp::Xor => write!(f, "XOR"),
+                    }
+                }
+                OpCode::ComparisonOp(c) =>{
+                    match c{
+                        ComparisonOp::Less => write!(f, "LESS"),
+                        ComparisonOp::LessEq => write!(f, "LEQ"),
+                        ComparisonOp::Greater => write!(f, "GREATER"),
+                        ComparisonOp::GreaterEq => write!(f, "GEQ"),
+                    }
+                }
+                OpCode::EqualityOp(e) =>{
+                    match e {
+                        EqualityOp::Equals => write!(f, "EQ"),
+                        EqualityOp::NotEq => write!(f, "NEQ"),
+                    }
+                }
                 OpCode::Not => write!(f, "NOT"),
-                OpCode::Or => write!(f, "OR"),
-                OpCode::And => write!(f, "AND"),
-                OpCode::Xor => write!(f, "XOR"),
+                OpCode::Neg => write!(f, "NEG"),
             }?;
             if idx < len - 1{
                 write!(f, "; ")?;
@@ -68,17 +90,43 @@ impl fmt::Display for Chunk{
 #[derive(PartialEq, Debug, Copy, Clone)]
 pub enum OpCode{
     Const(usize), //will use index
+    ArithmeticOp(ArithmeticOp),
+    LogicalOp(LogicalOp),
+    ComparisonOp(ComparisonOp),
+    EqualityOp(EqualityOp),
+    Not,
+    Neg
+}
+
+#[derive(PartialEq, Debug, Copy, Clone)]
+pub enum ArithmeticOp{
     Add,
     Sub,
     Mul,
-    Div,
-    Neg,
-    
-    Not,
+    Div
+}
+
+#[derive(PartialEq, Debug, Copy, Clone)]
+pub enum LogicalOp{
     Or,
     And,
     Xor
 }
+
+#[derive(PartialEq, Debug, Copy, Clone)]
+pub enum ComparisonOp{
+    Less,
+    LessEq,
+    Greater,
+    GreaterEq
+}
+
+#[derive(PartialEq, Debug, Copy, Clone)]
+pub enum EqualityOp{
+    Equals,
+    NotEq,
+}
+
 
 #[derive(PartialEq, Debug, Clone, Copy)]
 pub enum Value{
