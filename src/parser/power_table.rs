@@ -1,52 +1,54 @@
 use crate::parser::expr::{BinaryOperator, UnaryOp};
 
-const BINARY_TABLE: &[(BinaryOperator, u8, u8)] = &[
-    // + -
-    (BinaryOperator::Add, 2, 3),
-    (BinaryOperator::Sub, 2, 3),
-
-    // * /
-    (BinaryOperator::Mul, 4, 5),
-    (BinaryOperator::Div, 4, 5),
-
-    (BinaryOperator::Or, 0, 1),
-    (BinaryOperator::And, 0, 1),
-    (BinaryOperator::Xor, 0, 1)
-];
-
-const UNARY_TABLE: &[(UnaryOp, u8)] = &[
-    (UnaryOp::Minus, 5),
-    (UnaryOp::Plus, 5),
-    (UnaryOp::Not, 5)
-];
+enum Side{
+    Left,
+    Right
+}
+enum OpOrder{
+    Logical,
+    Comparison,
+    Arithmetic,
+    Multiplicative,
+    Unary
+}
 
 pub fn binary_left_power(op: BinaryOperator) -> u8{
-    search_binary(op).1
+    binary_power(op, Side::Left)
 }
 
 pub fn binary_right_power(op: BinaryOperator) -> u8{
-    search_binary(op).2
+    binary_power(op, Side::Right)
 }
 
-pub fn unary_prefix_power(op: UnaryOp) -> u8{
-    search_unary(op)
+pub fn unary_power(op: UnaryOp) -> u8{
+    let res = match op{
+        UnaryOp::Plus
+        | UnaryOp::Minus
+        | UnaryOp::Not => OpOrder::Unary,
+    };
+    res as u8 * 2
 }
 
-fn search_unary(op: UnaryOp) -> u8{
-    for b in UNARY_TABLE{
-        if b.0 == op{
-            return b.1
-        }
+fn binary_power(op: BinaryOperator, side: Side) -> u8{
+    let order = match op {
+        BinaryOperator::Add | BinaryOperator::Sub => OpOrder::Arithmetic,
+
+        BinaryOperator::Mul | BinaryOperator::Div => OpOrder::Multiplicative,
+
+        BinaryOperator::Equals 
+        | BinaryOperator::Greater
+        | BinaryOperator::Less
+        | BinaryOperator::GreaterEq
+        | BinaryOperator::LessEq
+        | BinaryOperator::NotEq => OpOrder::Comparison,
+
+        BinaryOperator::Or 
+        | BinaryOperator::And
+        | BinaryOperator::Xor => OpOrder::Logical,
+    };
+
+    match side {
+        Side::Left => order as u8 * 2,
+        Side::Right => order as u8 * 2 + 1,
     }
-
-    unreachable!("Operator: {} has no record on power_table", op)
-}
-fn search_binary(op: BinaryOperator) -> (BinaryOperator, u8, u8){
-    for b in BINARY_TABLE{
-        if b.0 == op{
-            return *b
-        }
-    }
-
-    unreachable!("Operator: {} has no record on power_table", op)
 }

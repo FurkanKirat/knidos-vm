@@ -37,7 +37,7 @@ impl Parser{
             TokenKind::Bool(b) => {Ok(Expr::from_bool_literal(b, prefix_token.span))}
             TokenKind::Plus | TokenKind::Minus | TokenKind::Not => {
                 let op = token_to_unary(prefix_token);
-                let operand = self.parse_expr(power_table::unary_prefix_power(op.unwrap()))?;
+                let operand = self.parse_expr(power_table::unary_power(op.unwrap()))?;
                 let operand_span = operand.span();
                 Ok(Expr::from_unary(
                     op.unwrap(),
@@ -113,9 +113,18 @@ fn token_to_binary(token: Token) -> Option<BinaryOperator>{
         TokenKind::Minus => {Some(BinaryOperator::Sub)}
         TokenKind::Star => {Some(BinaryOperator::Mul)}
         TokenKind::Slash => {Some(BinaryOperator::Div)}
+
         TokenKind::Or => {Some(BinaryOperator::Or)}
         TokenKind::And => {Some(BinaryOperator::And)}
         TokenKind::Xor => {Some(BinaryOperator::Xor)}
+
+        TokenKind::Equals => {Some(BinaryOperator::Equals)}
+        TokenKind::Greater => {Some(BinaryOperator::Greater)}
+        TokenKind::Less => {Some(BinaryOperator::Less)}
+        TokenKind::GreaterEq => {Some(BinaryOperator::GreaterEq)}
+        TokenKind::LessEq => {Some(BinaryOperator::LessEq)}
+        TokenKind::NotEq => {Some(BinaryOperator::NotEq)}
+        
         _ => {None}
     }
 }
